@@ -14,11 +14,16 @@ import android.Manifest;
 import android.webkit.WebView;
 import android.webkit.WebSettings;
 import android.webkit.WebViewClient;
+import android.webkit.JavascriptInterface;
+import android.widget.Toast;
+import java.io.OutputStream;
 import com.google.firebase.messaging.FirebaseMessaging;
 
 public class MainActivity extends Activity {
     private WebView webView;
     private static final int NOTIFICATION_PERMISSION_REQUEST = 731;
+    private static final int BACKUP_CREATE_REQUEST = 732;
+    private String pendingBackupJson;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -56,8 +61,72 @@ public class MainActivity extends Activity {
         });
 
         setContentView(webView);
+        webView.addJavascriptInterface(new BackupBridge(), "DaftarBackup");
         webView.loadUrl("file:///android_asset/index.html");
         requestNotificationOptIn();
+    }
+
+    private class BackupBridge {
+        @JavascriptInterface
+        public void saveBackup(String json) {
+            if (json == null || json.isEmpty()) {
+                runOnUiThread(() ->
+                    Toast.makeText(MainActivity.this,
+                        "لا توجد بيانات لحفظها", Toast.LENGTH_LONG).show());
+                return;
+            }
+
+            pendingBackupJson = json;
+            runOnUiThread(() -> {
+                try {
+                    Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                    intent.addCategory(Intent.CATEGORY_OPENABLE);
+                    intent.setType("application/json");
+                    intent.putExtra(Intent.EXTRA_TITLE,
+                        "DaftarAlTajer-Backup-" + System.currentTimeMillis() + ".json");
+                    startActivityForResult(intent, BACKUP_CREATE_REQUEST);
+                } catch (Exception e) {
+                    pendingBackupJson = null;
+                    Toast.makeText(MainActivity.this,
+                        "تعذر فتح نافذة حفظ النسخة الاحتياطية",
+                        Toast.LENGTH_LONG).show();
+                }
+            });
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+
+        if (requestCode != BACKUP_CREATE_REQUEST) return;
+
+        if (resultCode != RESULT_OK || data == null || data.getData() == null) {
+            pendingBackupJson = null;
+            Toast.makeText(this, "تم إلغاء حفظ النسخة الاحتياطية",
+                Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (pendingBackupJson == null) {
+            Toast.makeText(this, "لا توجد بيانات جاهزة للحفظ",
+                Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        try (OutputStream output = getContentResolver()
+                .openOutputStream(data.getData(), "wt")) {
+            if (output == null) throw new java.io.IOException("Output stream unavailable");
+            output.write(pendingBackupJson.getBytes("UTF-8"));
+            output.flush();
+            pendingBackupJson = null;
+            Toast.makeText(this, "تم حفظ النسخة الاحتياطية بنجاح",
+                Toast.LENGTH_LONG).show();
+        } catch (Exception e) {
+            pendingBackupJson = null;
+            Toast.makeText(this, "تعذر حفظ النسخة الاحتياطية",
+                Toast.LENGTH_LONG).show();
+        }
     }
 
     private void createNotificationChannel() {

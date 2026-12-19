@@ -12,7 +12,20 @@
           "package_name": "com.ghayyathai.daftar"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "214293233155-2vlifv06ase2rcf33o84993bb6jp5rqv.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.ghayyathai.daftar",
+            "certificate_hash": "e7164ecd075e0e2c5a7636d611c00ba87bc11df0"
+          }
+        },
+        {
+          "client_id": "214293233155-asssvfq9gjilbhdnvh8rv00ov1dhipso.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyBCdyQSg24olbH89rY1G_ZtofeHPo45ul4"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "214293233155-asssvfq9gjilbhdnvh8rv00ov1dhipso.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

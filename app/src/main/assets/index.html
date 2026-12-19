@@ -321,10 +321,20 @@ function saveSettings(){
  save();alert('تم حفظ الإعدادات');
 }
 function backup(){
- const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
- const url=URL.createObjectURL(blob),a=document.createElement('a');
- a.href=url;a.download='DaftarAlTajer-Backup-'+Date.now()+'.json';a.click();
- setTimeout(()=>URL.revokeObjectURL(url),1000);
+ try{
+  const json=JSON.stringify(db,null,2);
+  if(window.DaftarBackup && typeof window.DaftarBackup.saveBackup==='function'){
+   window.DaftarBackup.saveBackup(json);
+   return;
+  }
+  const blob=new Blob([json],{type:'application/json'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='DaftarAlTajer-Backup-'+Date.now()+'.json';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+ }catch(err){
+  alert('تعذر إنشاء النسخة الاحتياطية. حاول مرة أخرى.');
+ }
 }
 function restoreBackup(e){
  const file=e.target.files[0];if(!file)return;

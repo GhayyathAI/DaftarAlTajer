@@ -1,4 +1,4 @@
-name: Build APK and publish website
+name: Build signed APK and publish website
 
 on:
   push:
@@ -34,22 +34,36 @@ jobs:
           yes | "$SDKMANAGER" --licenses >/dev/null || true
           "$SDKMANAGER" --install "platforms;android-36" "build-tools;36.0.0" "platform-tools"
 
+      - name: Restore release signing key
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          test -n "$ANDROID_KEYSTORE_BASE64"
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/daftar-release.jks"
+          test -s "$RUNNER_TEMP/daftar-release.jks"
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build APK
+      - name: Build signed release APK
+        env:
+          ANDROID_KEYSTORE_FILE: ${{ runner.temp }}/daftar-release.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           chmod +x ./gradlew
-          ./gradlew --no-daemon assembleDebug
+          ./gradlew --no-daemon assembleRelease
           mkdir -p release
-          cp app/build/outputs/apk/debug/app-debug.apk release/DaftarAlTajer.apk
+          cp app/build/outputs/apk/release/app-release.apk release/DaftarAlTajer.apk
+          test -s release/DaftarAlTajer.apk
 
       - name: Publish APK release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: دفتر التاجر - النسخة 1.0.${{ github.run_number }}
-          body: "إصدار تجريبي من دفتر التاجر."
+          tag_name: v1.0.6
+          name: دفتر التاجر - النسخة 1.0.6
+          body: "إضافة أساس نظام إشعارات Firebase وتجهيز توقيع ثابت للتطبيق."
           files: release/DaftarAlTajer.apk
           make_latest: true
 

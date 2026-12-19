@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">دفتر التاجر</string>
+    <string name="default_notification_channel_id">daftar_updates</string>
+</resources>

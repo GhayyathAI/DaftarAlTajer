@@ -49,6 +49,28 @@ label{font-size:12px;color:var(--muted)}
 .form-actions button{flex:1}
 .notice{font-size:11px;color:var(--muted);line-height:1.8;margin:14px 2px}
 .pill{font-size:11px;background:#edf3ef;color:var(--green);padding:5px 8px;border-radius:20px}
+
+/* daftar-guide-v1 */
+.guide-open{margin-right:auto;border:1px solid #d6ae5b;background:#ffffff18;
+color:#fff;padding:9px 12px;border-radius:11px;font-weight:bold;font-size:12px}
+.guide-overlay{display:none;position:fixed;inset:0;background:#071c17bb;
+z-index:30;align-items:center;justify-content:center;padding:18px}
+.guide-overlay.show{display:flex}
+.guide-box{background:#fffdf8;width:100%;max-width:470px;border-radius:22px;
+padding:22px;box-shadow:0 18px 60px #0004;max-height:88vh;overflow:auto}
+.guide-kicker{color:#9b762d;font-size:12px;font-weight:bold}
+.guide-progress{height:6px;background:#e9e7de;border-radius:10px;overflow:hidden;margin:12px 0 20px}
+.guide-progress span{display:block;height:100%;background:#c69a42;width:16.66%;transition:width .2s}
+.guide-icon{width:58px;height:58px;border-radius:17px;background:#edf3ef;
+display:grid;place-items:center;color:#103d32;font-size:27px;margin-bottom:14px}
+.guide-box h2{font-size:20px;color:#103d32;margin:0 0 10px}
+.guide-box p{font-size:14px;line-height:2;color:#53645b;margin:0 0 14px}
+.guide-tip{background:#edf3ef;border-radius:12px;padding:12px;
+font-size:12px;line-height:1.9;color:#315345;margin:12px 0 18px}
+.guide-buttons{display:flex;gap:8px;flex-wrap:wrap}
+.guide-buttons button{flex:1;min-width:90px}
+.guide-skip{border:0;background:transparent;color:#78847d;padding:10px}
+
 @media(min-width:600px){.grid{grid-template-columns:repeat(4,1fr)}.actions{grid-template-columns:repeat(3,1fr)}.modal{align-items:center}.dialog{border-radius:20px}}
 </style>
 </head>
@@ -64,6 +86,7 @@ label{font-size:12px;color:var(--muted)}
   </div>
   <div><h1>دفتر التاجر</h1><p>إدارة تجارتك بكل سهولة</p></div>
  </div>
+ <button class="guide-open" onclick="showGuide()">؟ شرح الاستخدام</button>
 </header>
 
 <main>
@@ -169,6 +192,25 @@ label{font-size:12px;color:var(--muted)}
     <button class="secondary" type="button" onclick="closeForm()">إلغاء</button>
    </div>
   </form>
+ </div>
+</div>
+
+
+<!-- daftar-guide-v1 -->
+<div id="guideOverlay" class="guide-overlay" role="dialog"
+ aria-modal="true" aria-label="دليل استخدام دفتر التاجر">
+ <div class="guide-box">
+  <div class="guide-kicker">دليلك إلى دفتر التاجر</div>
+  <div class="guide-progress"><span id="guideProgress"></span></div>
+  <div class="guide-icon" id="guideIcon">📘</div>
+  <h2 id="guideTitle"></h2>
+  <p id="guideText"></p>
+  <div class="guide-tip" id="guideTip"></div>
+  <div class="guide-buttons">
+   <button class="secondary" id="guidePrev" onclick="guideMove(-1)">السابق</button>
+   <button class="primary" id="guideNext" onclick="guideMove(1)">التالي</button>
+  </div>
+  <button class="guide-skip" onclick="closeGuide(true)">إغلاق الشرح</button>
  </div>
 </div>
 
@@ -299,7 +341,64 @@ function restoreBackup(e){
  };
  reader.readAsText(file);
 }
+
+// daftar-guide-v1: دليل مستقل لا يغيّر بيانات التاجر
+const GUIDE_KEY='daftar_guide_seen_v1';
+const guideSteps=[
+ {icon:'👋',title:'مرحباً بك في دفتر التاجر',
+  text:'هذا التطبيق يساعدك على تنظيم تجارتك ومتابعة المنتجات والمبيعات والعملاء والمصروفات من مكان واحد.',
+  tip:'ابدأ بهدوء. يمكنك الرجوع إلى هذا الشرح في أي وقت من زر «شرح الاستخدام» أعلى الشاشة.'},
+ {icon:'🏪',title:'ابدأ بإعداد نشاطك',
+  text:'افتح قسم «التقارير»، ثم اكتب اسم نشاطك التجاري واختر العملة المناسبة لك، واضغط حفظ الإعدادات.',
+  tip:'اختر العملة التي تستخدمها فعلياً في حسابات متجرك.'},
+ {icon:'📦',title:'أضف منتجاتك ومخزونك',
+  text:'افتح «المنتجات»، واضغط «منتج». اكتب اسم المنتج وسعر البيع وتكلفة الوحدة والكمية الموجودة لديك، ثم احفظ.',
+  tip:'مثال: سعر البيع 100، تكلفة الوحدة 80، والكمية 10. أدخل الأسعار بعملتك المختارة.'},
+ {icon:'🛒',title:'سجّل عملية البيع',
+  text:'افتح «المبيعات» أو اضغط «تسجيل بيع» من الرئيسية. اختر المنتج والكمية، وحدد العميل إن كان البيع بالآجل، ثم أدخل المبلغ المدفوع واحفظ.',
+  tip:'يحسب التطبيق قيمة البيع، ويخصم الكمية المباعة من المخزون. إذا كان المدفوع أقل من الإجمالي يظهر المتبقي ضمن ديون العميل.'},
+ {icon:'👥',title:'العملاء والمشتريات والمصروفات',
+  text:'أضف العملاء من قسم «العملاء». ومن «المصروفات» سجّل المشتريات لإضافة بضاعة للمخزون، أو سجّل مصروفات نشاطك اليومية.',
+  tip:'يمكنك مشاهدة المبالغ المستحقة المسجلة للعملاء. تذكّر أن النسخة الحالية تعرض الديون ولا توفر بعدُ إجراءً مستقلاً لتحصيل دفعة دين.'},
+ {icon:'📊',title:'التقارير واحفظ بياناتك',
+  text:'تعرض الرئيسية والتقارير ملخص المبيعات والتكلفة والمصروفات وصافي الربح التقديري. ومن قسم التقارير يمكنك تصدير نسخة احتياطية أو استعادة نسخة سابقة.',
+  tip:'بياناتك محفوظة على هذا الجهاز فقط، ولا توجد مزامنة سحابية. صدّر نسخة احتياطية بانتظام واحتفظ بها في مكان آمن قبل تغيير الجهاز أو حذف التطبيق.'}
+];
+let guideIndex=0;
+function drawGuide(){
+ const step=guideSteps[guideIndex];
+ document.getElementById('guideIcon').textContent=step.icon;
+ document.getElementById('guideTitle').textContent=step.title;
+ document.getElementById('guideText').textContent=step.text;
+ document.getElementById('guideTip').textContent=step.tip;
+ document.getElementById('guideProgress').style.width=((guideIndex+1)/guideSteps.length*100)+'%';
+ document.getElementById('guidePrev').style.visibility=guideIndex===0?'hidden':'visible';
+ document.getElementById('guideNext').textContent=guideIndex===guideSteps.length-1?'إنهاء الجولة':'التالي';
+}
+function showGuide(){
+ guideIndex=0;
+ drawGuide();
+ document.getElementById('guideOverlay').classList.add('show');
+}
+function guideMove(direction){
+ if(direction<0){guideIndex=Math.max(0,guideIndex-1);drawGuide();return;}
+ if(guideIndex<guideSteps.length-1){guideIndex++;drawGuide();return;}
+ closeGuide(true);
+}
+function closeGuide(completed){
+ document.getElementById('guideOverlay').classList.remove('show');
+ if(completed){
+  try{localStorage.setItem(GUIDE_KEY,'1');}catch(e){}
+ }
+}
+function startFirstGuide(){
+ let seen=false;
+ try{seen=localStorage.getItem(GUIDE_KEY)==='1';}catch(e){}
+ if(!seen)showGuide();
+}
+
 render();
+setTimeout(startFirstGuide,350);
 </script>
 
 <section id="developer-contact-daftar" style="margin:24px 14px;padding:20px;border-radius:18px;background:#103D32;color:#FFF7E6;text-align:center">

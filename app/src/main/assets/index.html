@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#103d32">
+<title>دفتر التاجر</title>
+<style>
+:root{--green:#103d32;--green2:#1d5b49;--gold:#c69a42;--cream:#f7f5ef;--white:#fff;--ink:#24352e;--muted:#78847d;--red:#b94a48;--line:#e8e7df}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+header{background:linear-gradient(135deg,var(--green),var(--green2));color:white;padding:22px 18px 25px;border-radius:0 0 24px 24px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:46px;height:46px;border:1px solid #c69a42;border-radius:14px;display:grid;place-items:center;color:#e4bd68}
+.logo svg{width:27px;height:27px}
+h1{font-size:21px;margin:0 0 5px}
+header p{margin:0;color:#d7e4dd;font-size:12px}
+main{padding:15px 14px 100px;max-width:760px;margin:auto}
+.section-title{font-size:17px;margin:18px 2px 12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat,.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:14px}
+.stat small{color:var(--muted)}
+.stat strong{display:block;font-size:20px;margin-top:8px;color:var(--green);overflow-wrap:anywhere}
+.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:13px}
+button{font-family:inherit;cursor:pointer}
+.action{border:1px solid var(--line);background:white;border-radius:14px;padding:14px 10px;color:var(--green);font-weight:bold;text-align:right}
+.action span{display:block;color:var(--muted);font-weight:normal;font-size:11px;margin-top:5px}
+nav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 3px calc(9px + env(safe-area-inset-bottom));z-index:5}
+nav button{border:0;background:none;color:var(--muted);font-size:11px;padding:5px 3px;min-width:0;flex:1}
+nav button.active{color:var(--green);font-weight:bold}
+nav svg{width:21px;height:21px;display:block;margin:0 auto 4px}
+.page{display:none}.page.active{display:block}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.primary{border:0;background:var(--green);color:white;padding:11px 14px;border-radius:11px;font-weight:bold}
+.secondary{border:1px solid var(--line);background:white;color:var(--green);padding:9px 12px;border-radius:10px}
+.danger{color:var(--red)}
+.item{background:white;border:1px solid var(--line);border-radius:13px;padding:13px;margin:9px 0;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.item b{display:block;font-size:14px;margin-bottom:5px}
+.item small{color:var(--muted)}
+.item .price{font-weight:bold;color:var(--green);text-align:left}
+.empty{text-align:center;color:var(--muted);padding:28px 8px;background:white;border-radius:14px}
+input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;margin:6px 0 12px;outline-color:var(--gold)}
+label{font-size:12px;color:var(--muted)}
+.modal{display:none;position:fixed;inset:0;background:#0008;z-index:10;align-items:flex-end;justify-content:center}
+.modal.show{display:flex}
+.dialog{background:var(--cream);width:100%;max-width:600px;max-height:90vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px}
+.dialog h3{margin:0 0 15px}
+.form-actions{display:flex;gap:8px}
+.form-actions button{flex:1}
+.notice{font-size:11px;color:var(--muted);line-height:1.8;margin:14px 2px}
+.pill{font-size:11px;background:#edf3ef;color:var(--green);padding:5px 8px;border-radius:20px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(4,1fr)}.actions{grid-template-columns:repeat(3,1fr)}.modal{align-items:center}.dialog{border-radius:20px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">
+  <div class="logo">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+    <path d="M4 8.5 12 4l8 4.5v10L12 23l-8-4.5z" transform="translate(0 -1)"/>
+    <path d="M4.5 8.5 12 13l7.5-4.5M12 13v8"/>
+    <path d="M8 6.2 16 11"/>
+   </svg>
+  </div>
+  <div><h1>دفتر التاجر</h1><p>إدارة تجارتك بكل سهولة</p></div>
+ </div>
+</header>
+
+<main>
+<section id="home" class="page active">
+ <h2 class="section-title">ملخص النشاط التجاري</h2>
+ <div class="grid">
+  <div class="stat"><small>إجمالي المبيعات</small><strong id="totalSales">0</strong></div>
+  <div class="stat"><small>الأرباح التقديرية</small><strong id="profit">0</strong></div>
+  <div class="stat"><small>المبالغ المستحقة</small><strong id="debts">0</strong></div>
+  <div class="stat"><small>المنتجات</small><strong id="productCount">0</strong></div>
+ </div>
+ <h2 class="section-title">عمليات سريعة</h2>
+ <div class="actions">
+  <button class="action" onclick="openForm('sale')">＋ تسجيل بيع<span>إضافة عملية بيع جديدة</span></button>
+  <button class="action" onclick="openForm('product')">＋ إضافة منتج<span>إدارة المنتجات والمخزون</span></button>
+  <button class="action" onclick="openForm('purchase')">＋ تسجيل مشتريات<span>إضافة بضاعة للمخزون</span></button>
+  <button class="action" onclick="openForm('customer')">＋ إضافة عميل<span>إدارة بيانات العملاء</span></button>
+  <button class="action" onclick="openForm('expense')">＋ تسجيل مصروف<span>متابعة مصروفات النشاط</span></button>
+ </div>
+ <h2 class="section-title">آخر المبيعات</h2>
+ <div id="recentSales"></div>
+</section>
+
+<section id="products" class="page">
+ <div class="topline"><h2 class="section-title">المنتجات والمخزون</h2><button class="primary" onclick="openForm('product')">＋ منتج</button></div>
+ <div id="productList"></div>
+</section>
+
+<section id="sales" class="page">
+ <div class="topline"><h2 class="section-title">المبيعات</h2><button class="primary" onclick="openForm('sale')">＋ بيع</button></div>
+ <div id="salesList"></div>
+</section>
+
+<section id="customers" class="page">
+ <div class="topline"><h2 class="section-title">العملاء والديون</h2><button class="primary" onclick="openForm('customer')">＋ عميل</button></div>
+ <div id="customerList"></div>
+</section>
+
+<section id="expenses" class="page">
+ <div class="topline"><h2 class="section-title">المشتريات والمصروفات</h2></div>
+ <div class="actions">
+  <button class="action" onclick="openForm('purchase')">＋ مشتريات<span>إضافة بضاعة للمخزون</span></button>
+  <button class="action" onclick="openForm('expense')">＋ مصروف<span>تسجيل مصروف جديد</span></button>
+ </div>
+ <h3 class="section-title">سجل المشتريات</h3><div id="purchaseList"></div>
+ <h3 class="section-title">سجل المصروفات</h3><div id="expenseList"></div>
+</section>
+
+<section id="reports" class="page">
+ <h2 class="section-title">التقارير المالية</h2>
+ <div class="grid">
+  <div class="stat"><small>المبيعات</small><strong id="rSales">0</strong></div>
+  <div class="stat"><small>تكلفة البضاعة المباعة</small><strong id="rCost">0</strong></div>
+  <div class="stat"><small>المصروفات</small><strong id="rExpenses">0</strong></div>
+  <div class="stat"><small>صافي الربح التقديري</small><strong id="rProfit">0</strong></div>
+ </div>
+ <div class="panel" style="margin-top:12px">
+  <b>النسخ الاحتياطي</b>
+  <p class="notice">احفظ نسخة من بياناتك في مكان آمن، واستعدها عند الحاجة. لا تحذف التطبيق قبل تصدير نسخة احتياطية.</p>
+  <button class="primary" onclick="backup()">تصدير نسخة احتياطية</button>
+  <button class="secondary" onclick="document.getElementById('restoreFile').click()">استعادة نسخة</button>
+  <input id="restoreFile" type="file" accept=".json,application/json" hidden onchange="restoreBackup(event)">
+ </div>
+ <div class="panel" style="margin-top:12px">
+  <b>إعدادات النشاط</b>
+  <label>اسم النشاط التجاري</label><input id="shopName" placeholder="اسم المحل أو النشاط">
+  <label>العملة</label>
+  <select id="currency"><option value="ر.ي">ريال يمني (ر.ي)</option><option value="ر.س">ريال سعودي (ر.س)</option><option value="$">دولار ($)</option><option value="ج.م">جنيه (ج.م)</option></select>
+  <button class="primary" onclick="saveSettings()">حفظ الإعدادات</button>
+ </div>
+</section>
+<p class="notice">بيانات النسخة الأولى محفوظة محلياً على هذا الجهاز. لا توجد مزامنة سحابية. احرص على تصدير نسخة احتياطية بانتظام.</p>
+</main>
+
+<nav>
+ <button class="active" data-page="home" onclick="showPage('home',this)">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-7h6v7"/></svg>الرئيسية
+ </button>
+ <button data-page="products" onclick="showPage('products',this)">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m4 7 8-4 8 4v10l-8 4-8-4z"/><path d="m4 7 8 4 8-4M12 11v10"/></svg>المنتجات
+ </button>
+ <button data-page="sales" onclick="showPage('sales',this)">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 4h2l2 12h10l2-9H7"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>المبيعات
+ </button>
+ <button data-page="customers" onclick="showPage('customers',this)">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 5a4 4 0 0 1 0 7m1 3c3 0 4 2 4 5"/></svg>العملاء
+ </button>
+ <button data-page="expenses" onclick="showPage('expenses',this)">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 6h18v14H3zM3 10h18M7 15h4"/></svg>المصروفات
+ </button>
+ <button data-page="reports" onclick="showPage('reports',this)">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 20V9m5 11V4m5 16v-7m5 7V7"/></svg>التقارير
+ </button>
+</nav>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeForm()">
+ <div class="dialog">
+  <h3 id="formTitle">إضافة</h3>
+  <form id="dataForm">
+   <div id="formFields"></div>
+   <div class="form-actions">
+    <button class="primary" type="submit">حفظ</button>
+    <button class="secondary" type="button" onclick="closeForm()">إلغاء</button>
+   </div>
+  </form>
+ </div>
+</div>
+
+<script>
+const KEY='daftar_al_tajer_v1';
+const fresh=()=>({products:[],customers:[],sales:[],purchases:[],expenses:[],settings:{shopName:'',currency:'ر.ي'}});
+let db;
+try{db=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){db=fresh()}
+let formType='';
+const money=n=>(Number(n)||0).toLocaleString('en-US',{maximumFractionDigits:2})+' '+(db.settings.currency||'ر.ي');
+const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function showPage(name,btn){
+ document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+ document.getElementById(name).classList.add('active');
+ document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+ (btn||document.querySelector('nav [data-page="'+name+'"]')).classList.add('active');
+ render();
+}
+function sum(a,fn){return a.reduce((s,x)=>s+fn(x),0)}
+function debtFor(c){return sum(db.sales.filter(s=>s.customerId===c.id),s=>Math.max(0,s.total-s.paid))}
+function render(){
+ const sales=sum(db.sales,s=>s.total);
+ const cost=sum(db.sales,s=>s.cost);
+ const expenses=sum(db.expenses,e=>e.amount);
+ const profit=sales-cost-expenses;
+ const debts=sum(db.customers,c=>debtFor(c));
+ document.getElementById('totalSales').textContent=money(sales);
+ document.getElementById('profit').textContent=money(profit);
+ document.getElementById('debts').textContent=money(debts);
+ document.getElementById('productCount').textContent=db.products.length;
+ document.getElementById('rSales').textContent=money(sales);
+ document.getElementById('rCost').textContent=money(cost);
+ document.getElementById('rExpenses').textContent=money(expenses);
+ document.getElementById('rProfit').textContent=money(profit);
+ document.getElementById('recentSales').innerHTML=listSales(db.sales.slice().reverse().slice(0,4));
+ document.getElementById('productList').innerHTML=db.products.length?db.products.map(p=>`<div class="item"><div><b>${esc(p.name)}</b><small>المخزون: ${p.stock} · تكلفة الوحدة: ${money(p.cost)}</small></div><div class="price">${money(p.price)}<br><button class="secondary" onclick="deleteProduct('${p.id}')">حذف</button></div></div>`).join(''):'<div class="empty">لا توجد منتجات بعد.</div>';
+ document.getElementById('salesList').innerHTML=listSales(db.sales.slice().reverse());
+ document.getElementById('customerList').innerHTML=db.customers.length?db.customers.map(c=>`<div class="item"><div><b>${esc(c.name)}</b><small>${esc(c.phone||'لا يوجد رقم')}</small></div><div class="price">${money(debtFor(c))}<br><small>الدين المستحق</small></div></div>`).join(''):'<div class="empty">لا يوجد عملاء بعد.</div>';
+ document.getElementById('purchaseList').innerHTML=db.purchases.length?db.purchases.slice().reverse().map(p=>`<div class="item"><div><b>${esc(p.productName)}</b><small>${p.qty} وحدة · ${esc(p.date)}</small></div><div class="price">${money(p.total)}</div></div>`).join(''):'<div class="empty">لا توجد مشتريات.</div>';
+ document.getElementById('expenseList').innerHTML=db.expenses.length?db.expenses.slice().reverse().map(e=>`<div class="item"><div><b>${esc(e.title)}</b><small>${esc(e.date)}</small></div><div class="price">${money(e.amount)}</div></div>`).join(''):'<div class="empty">لا توجد مصروفات.</div>';
+ document.getElementById('shopName').value=db.settings.shopName||'';
+ document.getElementById('currency').value=db.settings.currency||'ر.ي';
+}
+function listSales(arr){
+ if(!arr.length)return '<div class="empty">لا توجد مبيعات بعد.</div>';
+ return arr.map(s=>`<div class="item"><div><b>${esc(s.productName)} · ${s.qty} وحدة</b><small>${esc(s.date)} · ${esc(s.customerName||'بيع نقدي')}</small></div><div class="price">${money(s.total)}<br><small>${s.total>s.paid?'متبقي '+money(s.total-s.paid):'مدفوع'}</small></div></div>`).join('');
+}
+function field(label,name,type='text',required=true,extra=''){
+ return `<label>${label}</label><input name="${name}" type="${type}" ${required?'required':''} ${extra}>`;
+}
+function options(arr,label){return arr.length?arr.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join(''):'<option value="">لا توجد بيانات</option>'}
+function openForm(type){
+ formType=type;
+ const titles={product:'إضافة منتج',customer:'إضافة عميل',sale:'تسجيل عملية بيع',purchase:'تسجيل مشتريات',expense:'تسجيل مصروف'};
+ document.getElementById('formTitle').textContent=titles[type];
+ let html='';
+ if(type==='product') html=field('اسم المنتج','name')+field('سعر البيع','price','number',true,'min="0" step="0.01"')+field('تكلفة الوحدة','cost','number',true,'min="0" step="0.01"')+field('الكمية الحالية','stock','number',true,'min="0" step="1"');
+ if(type==='customer') html=field('اسم العميل','name')+field('رقم الهاتف','phone','tel',false);
+ if(type==='sale') html=`<label>المنتج</label><select name="productId" required>${options(db.products,'name')}</select>`+field('الكمية','qty','number',true,'min="1" step="1"')+`<label>العميل (اختياري للبيع النقدي)</label><select name="customerId"><option value="">بيع نقدي</option>${options(db.customers,'name')}</select>`+field('المبلغ المدفوع','paid','number',true,'min="0" step="0.01"');
+ if(type==='purchase') html=`<label>المنتج</label><select name="productId" required>${options(db.products,'name')}</select>`+field('الكمية المشتراة','qty','number',true,'min="1" step="1"')+field('تكلفة الوحدة','cost','number',true,'min="0" step="0.01"');
+ if(type==='expense') html=field('بيان المصروف','title')+field('المبلغ','amount','number',true,'min="0.01" step="0.01"');
+ document.getElementById('formFields').innerHTML=html;
+ document.getElementById('modal').classList.add('show');
+}
+function closeForm(){document.getElementById('modal').classList.remove('show')}
+document.getElementById('dataForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const f=new FormData(e.target),v=Object.fromEntries(f.entries()),date=new Date().toLocaleDateString('ar');
+ const num=x=>Number(x);
+ if(formType==='product'){
+  if(num(v.price)<0||num(v.cost)<0||num(v.stock)<0)return alert('تحقق من القيم المدخلة');
+  db.products.push({id:id(),name:v.name,price:num(v.price),cost:num(v.cost),stock:num(v.stock)});
+ }
+ if(formType==='customer') db.customers.push({id:id(),name:v.name,phone:v.phone});
+ if(formType==='sale'){
+  const p=db.products.find(x=>x.id===v.productId),qty=num(v.qty);
+  if(!p||qty<1||p.stock<qty)return alert('الكمية غير متوفرة في المخزون');
+  const customer=db.customers.find(x=>x.id===v.customerId);
+  const total=p.price*qty,paid=num(v.paid);
+  if(paid<0||paid>total)return alert('المبلغ المدفوع غير صحيح');
+  db.sales.push({id:id(),productId:p.id,productName:p.name,qty,total,cost:p.cost*qty,paid,customerId:customer?.id||'',customerName:customer?.name||'',date});
+  p.stock-=qty;
+ }
+ if(formType==='purchase'){
+  const p=db.products.find(x=>x.id===v.productId),qty=num(v.qty),cost=num(v.cost);
+  if(!p||qty<1||cost<0)return alert('تحقق من بيانات المشتريات');
+  p.stock+=qty;p.cost=cost;
+  db.purchases.push({id:id(),productName:p.name,qty,cost,total:qty*cost,date});
+ }
+ if(formType==='expense'){
+  const amount=num(v.amount);
+  if(amount<=0)return alert('أدخل مبلغاً صحيحاً');
+  db.expenses.push({id:id(),title:v.title,amount,date});
+ }
+ closeForm();e.target.reset();save();
+});
+function deleteProduct(pid){
+ if(!confirm('هل تريد حذف هذا المنتج؟'))return;
+ const used=db.sales.some(s=>s.productId===pid);
+ if(used)return alert('لا يمكن حذف منتج مرتبط بمبيعات سابقة.');
+ db.products=db.products.filter(p=>p.id!==pid);save();
+}
+function saveSettings(){
+ db.settings.shopName=document.getElementById('shopName').value.trim();
+ db.settings.currency=document.getElementById('currency').value;
+ save();alert('تم حفظ الإعدادات');
+}
+function backup(){
+ const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='DaftarAlTajer-Backup-'+Date.now()+'.json';a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function restoreBackup(e){
+ const file=e.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const data=JSON.parse(reader.result);
+   for(const k of ['products','customers','sales','purchases','expenses'])if(!Array.isArray(data[k]))throw Error();
+   if(!data.settings)data.settings={currency:'ر.ي',shopName:''};
+   if(!confirm('سيتم استبدال البيانات الحالية بالنسخة المختارة. هل تريد المتابعة؟'))return;
+   db=data;save();alert('تمت استعادة النسخة الاحتياطية');
+  }catch(err){alert('ملف النسخة الاحتياطية غير صالح')}
+  e.target.value='';
+ };
+ reader.readAsText(file);
+}
+render();
+</script>
+</body>
+</html>

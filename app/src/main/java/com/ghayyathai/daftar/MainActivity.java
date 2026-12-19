@@ -1,6 +1,8 @@
 package com.ghayyathai.daftar;
 
 import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.webkit.WebView;
 import android.webkit.WebSettings;
@@ -29,7 +31,22 @@ public class MainActivity extends Activity {
         settings.setDatabaseEnabled(true);
         settings.setSupportZoom(false);
 
-        webView.setWebViewClient(new WebViewClient());
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                if (url != null && (url.startsWith("https://wa.me/") ||
+                    url.startsWith("https://api.whatsapp.com/") ||
+                    url.startsWith("https://www.whatsapp.com/"))) {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                    } catch (Exception e) {
+                        view.loadUrl(url);
+                    }
+                    return true;
+                }
+                return false;
+            }
+        });
         setContentView(webView);
         webView.loadUrl("file:///android_asset/index.html");
     }

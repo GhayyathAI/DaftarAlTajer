@@ -397,25 +397,6 @@ function startFirstGuide(){
  if(!seen)showGuide();
 }
 
-// أداة تشخيص مؤقتة: سبع ضغطات على الشعار تستخرج رمز هذا الجهاز فقط.
-(()=>{
- const logo=document.querySelector('.logo');
- if(!logo)return;
- let taps=0,timer=null;
- logo.addEventListener('click',()=>{
-  taps++;
-  clearTimeout(timer);
-  timer=setTimeout(()=>{taps=0;},2500);
-  if(taps>=7){
-   taps=0;
-   clearTimeout(timer);
-   if(window.DaftarDeveloper &&
-      typeof window.DaftarDeveloper.revealFcmToken==='function'){
-    window.DaftarDeveloper.revealFcmToken();
-   }
-  }
- });
-})();
 render();
 setTimeout(startFirstGuide,350);
 </script>

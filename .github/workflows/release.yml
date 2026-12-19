@@ -61,8 +61,8 @@ jobs:
       - name: Publish APK release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.7
-          name: دفتر التاجر - النسخة 1.0.7
+          tag_name: v1.0.8
+          name: دفتر التاجر - النسخة 1.0.8
           body: "إضافة وسيلة تشخيص مؤقتة لاختبار إشعارات Firebase على جهاز المطور."
           files: release/DaftarAlTajer.apk
           make_latest: true

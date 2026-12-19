@@ -1,7 +1,6 @@
 package com.ghayyathai.daftar;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.content.Intent;
@@ -14,10 +13,6 @@ import android.Manifest;
 import android.webkit.WebView;
 import android.webkit.WebSettings;
 import android.webkit.WebViewClient;
-import android.webkit.JavascriptInterface;
-import android.content.ClipboardManager;
-import android.content.ClipData;
-import android.widget.Toast;
 import com.google.firebase.messaging.FirebaseMessaging;
 
 public class MainActivity extends Activity {
@@ -60,7 +55,6 @@ public class MainActivity extends Activity {
         });
 
         setContentView(webView);
-        webView.addJavascriptInterface(new DeveloperBridge(), "DaftarDeveloper");
         webView.loadUrl("file:///android_asset/index.html");
         requestNotificationOptIn();
     }
@@ -111,41 +105,6 @@ public class MainActivity extends Activity {
             grantResults.length > 0 &&
             grantResults[0] == PackageManager.PERMISSION_GRANTED) {
             subscribeToUpdates();
-        }
-    }
-
-    // أداة تشخيص مؤقتة للمطور: لا تطبع رمز FCM في السجلات.
-    private class DeveloperBridge {
-        @JavascriptInterface
-        public void revealFcmToken() {
-            runOnUiThread(() ->
-                FirebaseMessaging.getInstance().getToken()
-                    .addOnCompleteListener(task -> {
-                        if (!task.isSuccessful() || task.getResult() == null) {
-                            Toast.makeText(MainActivity.this,
-                                "تعذر الحصول على رمز الإشعارات.",
-                                Toast.LENGTH_LONG).show();
-                            return;
-                        }
-
-                        final String token = task.getResult();
-
-                        new AlertDialog.Builder(MainActivity.this)
-                            .setTitle("رمز اختبار هذا الجهاز")
-                            .setMessage(token)
-                            .setPositiveButton("نسخ الرمز", (dialog, which) -> {
-                                ClipboardManager clipboard =
-                                    (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
-                                clipboard.setPrimaryClip(
-                                    ClipData.newPlainText("FCM test token", token));
-                                Toast.makeText(MainActivity.this,
-                                    "تم نسخ الرمز. الصقه في أداة الاختبار.",
-                                    Toast.LENGTH_LONG).show();
-                            })
-                            .setNegativeButton("إغلاق", null)
-                            .show();
-                    })
-            );
         }
     }
 

@@ -280,7 +280,7 @@ function openForm(type){
 function closeForm(){document.getElementById('modal').classList.remove('show')}
 document.getElementById('dataForm').addEventListener('submit',e=>{
  e.preventDefault();
- const f=new FormData(e.target),v=Object.fromEntries(f.entries()),date=new Date().toLocaleDateString('ar');
+ const f=new FormData(e.target),v=Object.fromEntries(f.entries()),date=new Date().toISOString();
  const num=x=>Number(x);
  if(formType==='product'){
   if(num(v.price)<0||num(v.cost)<0||num(v.stock)<0)return alert('تحقق من القيم المدخلة');
@@ -299,8 +299,10 @@ document.getElementById('dataForm').addEventListener('submit',e=>{
  if(formType==='purchase'){
   const p=db.products.find(x=>x.id===v.productId),qty=num(v.qty),cost=num(v.cost);
   if(!p||qty<1||cost<0)return alert('تحقق من بيانات المشتريات');
+  const total=qty*cost,paid=Number(v.paid||0);
+  if(paid<0||paid>total)return alert('المبلغ المدفوع للمورد غير صحيح');
   p.stock+=qty;p.cost=cost;
-  db.purchases.push({id:id(),productName:p.name,qty,cost,total:qty*cost,date});
+  db.purchases.push({id:id(),productId:p.id,productName:p.name,qty,cost,total,paid,supplier:String(v.supplier||'').trim(),date});
  }
  if(formType==='expense'){
   const amount=num(v.amount);
@@ -368,10 +370,10 @@ const guideSteps=[
   text:'افتح «المبيعات» أو اضغط «تسجيل بيع» من الرئيسية. اختر المنتج والكمية، وحدد العميل إن كان البيع بالآجل، ثم أدخل المبلغ المدفوع واحفظ.',
   tip:'يحسب التطبيق قيمة البيع، ويخصم الكمية المباعة من المخزون. إذا كان المدفوع أقل من الإجمالي يظهر المتبقي ضمن ديون العميل.'},
  {icon:'👥',title:'العملاء والمشتريات والمصروفات',
-  text:'أضف العملاء من قسم «العملاء». ومن «المصروفات» سجّل المشتريات لإضافة بضاعة للمخزون، أو سجّل مصروفات نشاطك اليومية.',
-  tip:'يمكنك مشاهدة المبالغ المستحقة المسجلة للعملاء. تذكّر أن النسخة الحالية تعرض الديون ولا توفر بعدُ إجراءً مستقلاً لتحصيل دفعة دين.'},
+  text:'أضف العملاء من قسم «العملاء». سجّل دفعات جزئية متعددة، وراجع كشف الحساب، واطبع إيصال كل دفعة أو شارك كشف الحساب. ومن قسم المصروفات سجّل المشتريات والمصروفات.',
+  tip:'كل دفعة تُخصم تلقائياً من أقدم دين مستحق. وإذا حذفت دفعة يعود مبلغها إلى رصيد العميل، مع بقاء سجل الحساب متسقاً.'},
  {icon:'📊',title:'التقارير واحفظ بياناتك',
-  text:'تعرض الرئيسية والتقارير ملخص المبيعات والتكلفة والمصروفات وصافي الربح التقديري. ومن قسم التقارير يمكنك تصدير نسخة احتياطية أو استعادة نسخة سابقة.',
+  text:'تعرض الرئيسية والتقارير ملخص النشاط والتنبيهات اليومية للمخزون. يمكنك طباعة فواتير البيع والشراء وحفظها PDF، ومراجعة التقرير اليومي، وتصدير نسخة احتياطية أو استعادة نسخة سابقة.',
   tip:'بياناتك محفوظة على هذا الجهاز فقط، ولا توجد مزامنة سحابية. صدّر نسخة احتياطية بانتظام واحتفظ بها في مكان آمن قبل تغيير الجهاز أو حذف التطبيق.'}
 ];
 let guideIndex=0;
@@ -410,11 +412,12 @@ function startFirstGuide(){
 render();
 setTimeout(startFirstGuide,350);
 </script>
+<script src="ledger-v1.1.0.js"></script>
 
 <section id="developer-contact-daftar" style="margin:24px 14px;padding:20px;border-radius:18px;background:#103D32;color:#FFF7E6;text-align:center">
   <div style="font-size:22px;font-weight:bold;margin-bottom:8px">تواصل مع المطور</div>
   <p style="margin:8px 0 16px;line-height:1.8">يسعدنا استقبال اقتراحاتكم وملاحظاتكم لتطوير دفتر التاجر.</p>
-  <a href="https://wa.me/967778480055" target="_blank" rel="noopener" style="display:inline-block;background:#D6AE5B;color:#103D32;padding:12px 24px;border-radius:12px;text-decoration:none;font-weight:bold">تواصل معنا عبر واتساب</a>
+  <a href="https://wa.me/967778480055" style="display:inline-block;background:#D6AE5B;color:#103D32;padding:12px 24px;border-radius:12px;text-decoration:none;font-weight:bold">تواصل معنا عبر واتساب</a>
 </section>
 
 </body>

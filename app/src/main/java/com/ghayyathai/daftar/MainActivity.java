@@ -4,6 +4,9 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.print.PrintManager;
+import android.print.PrintAttributes;
+import android.print.PrintDocumentAdapter;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -24,6 +27,7 @@ public class MainActivity extends Activity {
     private static final int NOTIFICATION_PERMISSION_REQUEST = 731;
     private static final int BACKUP_CREATE_REQUEST = 732;
     private String pendingBackupJson;
+    private WebView printWebView;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -62,8 +66,67 @@ public class MainActivity extends Activity {
 
         setContentView(webView);
         webView.addJavascriptInterface(new BackupBridge(), "DaftarBackup");
+        webView.addJavascriptInterface(new PrintBridge(), "DaftarPrint");
+        webView.addJavascriptInterface(new ShareBridge(), "DaftarShare");
         webView.loadUrl("file:///android_asset/index.html");
         requestNotificationOptIn();
+    }
+
+    private class ShareBridge {
+        @JavascriptInterface
+        public void shareText(String title, String text) {
+            if (text == null || text.isEmpty() || text.length() > 100000) return;
+            runOnUiThread(() -> {
+                try {
+                    Intent send = new Intent(Intent.ACTION_SEND);
+                    send.setType("text/plain");
+                    send.putExtra(Intent.EXTRA_SUBJECT, title == null ? "دفتر التاجر" : title);
+                    send.putExtra(Intent.EXTRA_TEXT, text);
+                    startActivity(Intent.createChooser(send, "مشاركة كشف الحساب"));
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "تعذرت مشاركة كشف الحساب", Toast.LENGTH_LONG).show();
+                }
+            });
+        }
+    }
+
+    private class PrintBridge {
+        @JavascriptInterface
+        public void printHtml(String html) {
+            if (html == null || html.isEmpty() || html.length() > 1500000) {
+                runOnUiThread(() -> Toast.makeText(MainActivity.this,
+                    "تعذر تجهيز الفاتورة للطباعة", Toast.LENGTH_LONG).show());
+                return;
+            }
+            runOnUiThread(() -> {
+                try {
+                    printWebView = new WebView(MainActivity.this);
+                    printWebView.getSettings().setJavaScriptEnabled(false);
+                    printWebView.setWebViewClient(new WebViewClient() {
+                        @Override
+                        public void onPageFinished(WebView view, String url) {
+                            try {
+                                PrintManager manager = (PrintManager) getSystemService(PRINT_SERVICE);
+                                if (manager == null) throw new IllegalStateException("Print service unavailable");
+                                PrintDocumentAdapter adapter = view.createPrintDocumentAdapter("DaftarAlTajer");
+                                manager.print("دفتر التاجر", adapter,
+                                    new PrintAttributes.Builder()
+                                        .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                                        .build());
+                            } catch (Exception e) {
+                                Toast.makeText(MainActivity.this,
+                                    "تعذرت طباعة الفاتورة", Toast.LENGTH_LONG).show();
+                            }
+                        }
+                    });
+                    printWebView.loadDataWithBaseURL("file:///android_asset/", html,
+                        "text/html", "UTF-8", null);
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this,
+                        "تعذر فتح نافذة الطباعة", Toast.LENGTH_LONG).show();
+                }
+            });
+        }
     }
 
     private class BackupBridge {

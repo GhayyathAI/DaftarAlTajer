@@ -61,9 +61,9 @@ jobs:
       - name: Publish APK release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.9
-          name: دفتر التاجر - النسخة 1.0.9
-          body: "إصلاح تصدير النسخة الاحتياطية باستخدام نافذة حفظ ملفات Android."
+          tag_name: v1.1.0
+          name: دفتر التاجر - النسخة 1.1.0
+          body: "إضافة سجل الدفعات الجزئية وكشوف الحساب والإيصالات والفواتير القابلة للطباعة PDF، وإدارة آمنة للعمليات والمخزون، والتنبيهات والتقارير اليومية."
           files: release/DaftarAlTajer.apk
           make_latest: true
 

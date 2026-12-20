@@ -50,15 +50,49 @@ const oldOpenForm=openForm;
 openForm=function(type){oldOpenForm(type);if(type==='purchase'){const fields=document.getElementById('formFields');fields.insertAdjacentHTML('beforeend',field('اسم المورد (اختياري)','supplier','text',false)+'<label>المبلغ المدفوع للمورد</label><input name="paid" type="number" min="0" step="0.01" value="0">');}};
 const oldSave=save;save=function(){db.payments=Array.isArray(db.payments)?db.payments:[];localStorage.setItem(KEY,JSON.stringify(db));render();};
 render=function(){baseRender();
- const cl=document.getElementById('customerList');if(cl){cl.innerHTML=db.customers.map(c=>`<div class="item"><div><b>${esc(c.name)}</b><small>${esc(c.phone||'لا يوجد رقم')}<br>الرصيد المستحق: ${money(customerDue(c.id))}</small><br><button class="secondary" onclick="addPayment('${esc(c.id)}')">＋ تحصيل دفعة</button> <button class="secondary" onclick="customerStatement('${esc(c.id)}')">كشف الحساب</button> <button class="secondary" onclick="shareCustomerStatement('${esc(c.id)}')">مشاركة الكشف</button> <button class="secondary danger" onclick="deleteCustomer('${esc(c.id)}')">حذف العميل</button></div></div>`).join('')||'<div class="empty">لا يوجد عملاء بعد.</div>';cl.insertAdjacentHTML('beforeend','<h3 class="section-title">سجل الدفعات</h3>'+(db.payments.slice().reverse().map(p=>`<div class="item"><div><b>${esc(p.customerName)} — ${money(p.amount)}</b><small>${esc(dateLabel(p.date))} · ${esc(p.note||'بدون ملاحظة')}</small></div><div><button class="secondary" onclick="paymentReceipt('${esc(p.id)}')">الإيصال</button> <button class="secondary danger" onclick="deletePayment('${esc(p.id)}')">حذف الدفعة</button></div></div>`).join('')||'<p class="notice">لا توجد دفعات مسجلة بعد.</p>'));}
+ const cl=document.getElementById('customerList');if(cl){cl.innerHTML=db.customers.map(c=>`<div class="item"><div><b>${esc(c.name)}</b><small>${esc(c.phone||'لا يوجد رقم')}<br>الرصيد المستحق: ${money(customerDue(c.id))}</small><br><button class="secondary" onclick="addPayment('${esc(c.id)}')">＋ تحصيل دفعة</button> <button class="secondary" onclick="customerStatement('${esc(c.id)}')">كشف الحساب</button> <button class="secondary" onclick="shareCustomerStatement('${esc(c.id)}')">مشاركة الكشف</button> <button class="secondary" onclick="editCustomer('${esc(c.id)}')">تعديل العميل</button> <button class="secondary danger" onclick="deleteCustomer('${esc(c.id)}')">حذف العميل</button></div></div>`).join('')||'<div class="empty">لا يوجد عملاء بعد.</div>';cl.insertAdjacentHTML('beforeend','<h3 class="section-title">سجل الدفعات</h3>'+(db.payments.slice().reverse().map(p=>`<div class="item"><div><b>${esc(p.customerName)} — ${money(p.amount)}</b><small>${esc(dateLabel(p.date))} · ${esc(p.note||'بدون ملاحظة')}</small></div><div><button class="secondary" onclick="paymentReceipt('${esc(p.id)}')">الإيصال</button> <button class="secondary danger" onclick="deletePayment('${esc(p.id)}')">حذف الدفعة</button></div></div>`).join('')||'<p class="notice">لا توجد دفعات مسجلة بعد.</p>'));}
  const sl=document.getElementById('salesList');if(sl){sl.innerHTML=db.sales.slice().reverse().map(s=>`<div class="item"><div><b>${esc(s.productName)} · ${s.qty} وحدة</b><small>${esc(dateLabel(s.date))} · ${esc(s.customerName||'بيع نقدي')}<br>المتبقي: ${money(remaining(s))}</small></div><div><button class="secondary" onclick="saleInvoice('${esc(s.id)}')">الفاتورة</button> <button class="secondary" onclick="editSale('${esc(s.id)}')">تعديل</button> <button class="secondary danger" onclick="deleteSale('${esc(s.id)}')">حذف</button></div></div>`).join('')||'<div class="empty">لا توجد مبيعات بعد.</div>';}
  const pl=document.getElementById('purchaseList');if(pl){pl.innerHTML=db.purchases.slice().reverse().map(p=>`<div class="item"><div><b>${esc(p.productName)}</b><small>${p.qty} وحدة · ${esc(dateLabel(p.date))} · المورد: ${esc(p.supplier||'غير محدد')}</small></div><div class="price">${money(p.total)}<br><button class="secondary" onclick="purchaseInvoice('${esc(p.id)}')">الفاتورة</button> <button class="secondary" onclick="editPurchase('${esc(p.id)}')">تعديل</button> <button class="secondary danger" onclick="deletePurchase('${esc(p.id)}')">حذف</button></div></div>`).join('')||'<div class="empty">لا توجد مشتريات.</div>';}
  const el=document.getElementById('expenseList');if(el){el.innerHTML=db.expenses.slice().reverse().map(e=>`<div class="item"><div><b>${esc(e.title)}</b><small>${esc(dateLabel(e.date))}</small></div><div class="price">${money(e.amount)}<br><button class="secondary" onclick="editExpense('${esc(e.id)}')">تعديل</button> <button class="secondary danger" onclick="deleteExpense('${esc(e.id)}')">حذف</button></div></div>`).join('')||'<div class="empty">لا توجد مصروفات.</div>';}
  const low=document.getElementById('lowStockNotice');if(low){const items=db.products.filter(p=>Number(p.stock)<=Number(p.lowStockThreshold??5));low.style.display=items.length?'block':'none';low.innerHTML=items.length?'<b class="danger">تنبيه المخزون المنخفض</b>'+items.map(p=>`<div style="margin-top:8px">${esc(p.name)}: المتبقي ${Number(p.stock)} (حد التنبيه ${Number(p.lowStockThreshold??5)})</div>`).join(''):'';}
- const pr=document.getElementById('productList');if(pr){pr.innerHTML=db.products.map(p=>`<div class="item"><div><b>${esc(p.name)}</b><small>المخزون: ${p.stock} · تكلفة الوحدة: ${money(p.cost)}${Number(p.stock)<=Number(p.lowStockThreshold??5)?'<br><b class="danger">⚠ مخزون منخفض</b>':''}</small></div><div class="price">${money(p.price)}<br><button class="secondary" onclick="setLowStock('${esc(p.id)}')">حد التنبيه</button> <button class="secondary danger" onclick="deleteProduct('${esc(p.id)}')">حذف</button></div></div>`).join('')||'<div class="empty">لا توجد منتجات بعد.</div>';}
+ const pr=document.getElementById('productList');if(pr){pr.innerHTML=db.products.map(p=>`<div class="item"><div><b>${esc(p.name)}</b><small>المخزون: ${p.stock} · تكلفة الوحدة: ${money(p.cost)}${Number(p.stock)<=Number(p.lowStockThreshold??5)?'<br><b class="danger">⚠ مخزون منخفض</b>':''}</small></div><div class="price">${money(p.price)}<br><button class="secondary" onclick="editProduct('${esc(p.id)}')">تعديل</button> <button class="secondary" onclick="setLowStock('${esc(p.id)}')">حد التنبيه</button> <button class="secondary danger" onclick="deleteProduct('${esc(p.id)}')">حذف</button></div></div>`).join('')||'<div class="empty">لا توجد منتجات بعد.</div>';}
 };
 const oldRestore=restoreBackup;restoreBackup=function(e){const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);for(const k of ['products','customers','sales','purchases','expenses'])if(!Array.isArray(data[k]))throw Error();if(!Array.isArray(data.payments))data.payments=[];if(!data.settings||typeof data.settings!=='object')data.settings={shopName:'',currency:'ر.ي'};if(!Number.isFinite(Number(data.settings.invoiceSeq)))data.settings.invoiceSeq=1;if(!confirm('سيتم استبدال البيانات الحالية بالنسخة المختارة. هل تريد المتابعة؟'))return;db=data;save();alert('تمت استعادة النسخة الاحتياطية مع سجل الدفعات.');}catch(err){alert('ملف النسخة الاحتياطية غير صالح. لم تتغير البيانات.');}e.target.value='';};reader.readAsText(file);};
 const homeGrid=document.querySelector('#home .grid');if(homeGrid&&!document.getElementById('lowStockNotice'))homeGrid.insertAdjacentHTML('afterend','<div id="lowStockNotice" class="panel" style="margin-top:12px;display:none"></div>');
 const reportPanel=document.querySelector('#reports .panel');if(reportPanel)reportPanel.insertAdjacentHTML('beforebegin','<div class="panel" style="margin-top:12px"><b>التقرير اليومي</b><p class="notice">المبيعات والتحصيلات والمشتريات والمصروفات والربح التقديري لليوم.</p><button class="primary" onclick="dailyReport()">عرض تقرير اليوم</button></div>');
 const contact=document.getElementById('developer-contact-daftar');if(contact)contact.innerHTML='<div style="font-size:22px;font-weight:bold;margin-bottom:8px">تواصل مع المطور</div><p style="margin:8px 0 16px;line-height:1.8">يسعدنا استقبال اقتراحاتكم وملاحظاتكم لتطوير دفتر التاجر.</p><a href="https://wa.me/967778480055" style="display:inline-block;background:#D6AE5B;color:#103D32;padding:12px 24px;border-radius:12px;text-decoration:none;font-weight:bold">تواصل معنا عبر واتساب</a>';
+
+window.editProduct=function(pid){
+ const p=db.products.find(x=>x.id===pid);
+ if(!p)return;
+ const name=prompt('اسم المنتج:',String(p.name||''));
+ if(name===null)return;
+ const priceRaw=prompt('سعر البيع:',String(p.price));
+ if(priceRaw===null)return;
+ const costRaw=prompt('تكلفة الوحدة:',String(p.cost));
+ if(costRaw===null)return;
+ const price=Number(priceRaw),cost=Number(costRaw);
+ if(!name.trim()||!Number.isFinite(price)||!Number.isFinite(cost)||price<0||cost<0)
+  return alert('تحقق من اسم المنتج والأسعار.');
+ p.name=name.trim();
+ p.price=Math.round(price*100)/100;
+ p.cost=Math.round(cost*100)/100;
+ save();
+};
+window.editCustomer=function(cid){
+ const c=db.customers.find(x=>x.id===cid);
+ if(!c)return;
+ const name=prompt('اسم العميل:',String(c.name||''));
+ if(name===null)return;
+ const phone=prompt('رقم الهاتف:',String(c.phone||''));
+ if(phone===null)return;
+ if(!name.trim())return alert('اسم العميل مطلوب.');
+ c.name=name.trim();
+ c.phone=phone.trim();
+ save();
+};
+
+/* UI_INIT_RENDER_V1 */
+render();
+
 })();

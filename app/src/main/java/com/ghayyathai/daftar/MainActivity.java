@@ -17,6 +17,7 @@ import android.Manifest;
 import android.webkit.WebView;
 import android.webkit.WebSettings;
 import android.webkit.WebViewClient;
+import android.webkit.WebChromeClient;
 import android.webkit.JavascriptInterface;
 import android.widget.Toast;
 import java.io.OutputStream;
@@ -46,6 +47,7 @@ public class MainActivity extends Activity {
         settings.setAllowContentAccess(true);
         settings.setDatabaseEnabled(true);
         settings.setSupportZoom(false);
+        webView.setWebChromeClient(new WebChromeClient());
 
         webView.setWebViewClient(new WebViewClient() {
             @Override

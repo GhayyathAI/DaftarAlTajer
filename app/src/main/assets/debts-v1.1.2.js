@@ -106,35 +106,117 @@ function customerOptions() {
 
 window.addManualDebt = function () {
   ensureData();
-  if (!db.customers.length) {
+
+  const customers = db.customers.slice().sort((a, b) =>
+    String(a.name || '').localeCompare(String(b.name || ''), 'ar')
+  );
+
+  if (!customers.length) {
     alert('أضف العميل أولاً من قسم العملاء.');
     return;
   }
-  const customerId = prompt(
-    'اختر العميل بكتابة اسمه:\n' + db.customers.map(c => c.name).join('\n')
-  );
-  if (customerId === null) return;
-  const customer = db.customers.find(c =>
-    c.id === customerId.trim() || c.name === customerId.trim()
-  );
-  if (!customer) return alert('لم يتم العثور على العميل. اكتب اسمه كما يظهر في القائمة.');
-  const raw = prompt('قيمة الدين اليدوي:');
-  if (raw === null) return;
-  const value = round(raw);
-  if (!Number.isFinite(value) || value <= 0) return alert('أدخل مبلغاً صحيحاً أكبر من صفر.');
-  const note = prompt('سبب الدين أو البيان:', '') ;
-  if (note === null) return;
-  db.manualDebts.push({
-    id: newId(),
-    customerId: customer.id,
-    customerName: customer.name,
-    amount: value,
-    note: note.trim(),
-    date: new Date().toISOString()
+
+  const overlay = document.createElement('div');
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.setAttribute('aria-label', 'اختيار العميل');
+  overlay.style.cssText =
+    'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.68);' +
+    'display:flex;align-items:center;justify-content:center;padding:16px;';
+
+  const panel = document.createElement('div');
+  panel.style.cssText =
+    'background:var(--card,#fff);color:var(--text,#222);width:100%;' +
+    'max-width:430px;max-height:80vh;overflow:auto;border-radius:16px;' +
+    'padding:18px;box-shadow:0 12px 45px rgba(0,0,0,.3);';
+
+  const heading = document.createElement('h3');
+  heading.textContent = 'اختر العميل لإضافة الدين';
+  heading.style.cssText = 'margin:0 0 14px;text-align:center;';
+  panel.appendChild(heading);
+
+  const hint = document.createElement('p');
+  hint.textContent = 'اضغط على اسم العميل مباشرة:';
+  hint.style.cssText = 'text-align:center;margin:0 0 12px;';
+  panel.appendChild(hint);
+
+  const list = document.createElement('div');
+  list.style.cssText = 'display:grid;gap:9px;';
+
+  const close = () => overlay.remove();
+
+  customers.forEach(customer => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.style.cssText =
+      'display:flex;flex-direction:column;align-items:flex-start;' +
+      'width:100%;padding:13px;border:1px solid #bbb;border-radius:11px;' +
+      'background:var(--surface,#f5f5f5);color:inherit;text-align:right;' +
+      'font:inherit;cursor:pointer;';
+
+    const name = document.createElement('strong');
+    name.textContent = customer.name || 'عميل بدون اسم';
+    button.appendChild(name);
+
+    if (customer.phone) {
+      const phone = document.createElement('small');
+      phone.textContent = customer.phone;
+      phone.style.cssText = 'opacity:.7;margin-top:4px;';
+      button.appendChild(phone);
+    }
+
+    button.addEventListener('click', function () {
+      close();
+
+      const raw = prompt(
+        'العميل: ' + (customer.name || '') + '\nقيمة الدين اليدوي:'
+      );
+      if (raw === null) return;
+
+      const value = round(raw);
+      if (!Number.isFinite(value) || value <= 0) {
+        alert('أدخل مبلغاً صحيحاً أكبر من صفر.');
+        return;
+      }
+
+      const note = prompt('سبب الدين أو البيان:', '');
+      if (note === null) return;
+
+      db.manualDebts.push({
+        id: newId(),
+        customerId: customer.id,
+        customerName: customer.name,
+        amount: value,
+        note: note.trim(),
+        date: new Date().toISOString()
+      });
+
+      persist();
+      alert('تم تسجيل الدين اليدوي للعميل ' +
+        (customer.name || '') + ' بنجاح.');
+    });
+
+    list.appendChild(button);
   });
-  persist();
-  alert('تم تسجيل الدين اليدوي بنجاح.');
+
+  panel.appendChild(list);
+
+  const cancel = document.createElement('button');
+  cancel.type = 'button';
+  cancel.textContent = 'إلغاء';
+  cancel.className = 'secondary';
+  cancel.style.cssText = 'width:100%;margin-top:14px;padding:11px;';
+  cancel.addEventListener('click', close);
+  panel.appendChild(cancel);
+
+  overlay.addEventListener('click', function (event) {
+    if (event.target === overlay) close();
+  });
+
+  overlay.appendChild(panel);
+  document.body.appendChild(overlay);
 };
+
 
 window.payManualDebt = function (debtId) {
   const debt = db.manualDebts.find(d => d.id === debtId);

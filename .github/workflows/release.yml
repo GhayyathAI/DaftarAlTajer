@@ -61,9 +61,9 @@ jobs:
       - name: Publish APK release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.1.1
-          name: دفتر التاجر - النسخة 1.1.1
-          body: "إصلاح أزرار المنتجات والعملاء والديون، وتحسين نوافذ Android وواجهة الحسابات."
+          tag_name: v1.1.2
+          name: دفتر التاجر - النسخة 1.1.2
+          body: "إضافة قسم مستقل للديون اليدوية مع التسديد الجزئي وكشف الحساب، وتحسين نوافذ Android وإصلاح عرض رسائل JavaScript."
           files: release/DaftarAlTajer.apk
           make_latest: true
 
